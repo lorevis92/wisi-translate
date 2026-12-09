@@ -86,6 +86,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--acc); color: var(--bg);
   display: flex; align-items: center; justify-content: center;
   position: relative; transition: transform .15s ease;
+  touch-action: none; -webkit-touch-callout: none;
 }
 .mic:active { transform: scale(.94); }
 .mic.on::before, .mic.on::after {

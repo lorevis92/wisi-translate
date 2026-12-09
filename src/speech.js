@@ -13,36 +13,108 @@ if (synth) {
   synth.addEventListener?.('voiceschanged', loadVoices)
 }
 
-export function listen(lang, { onInterim, onEnd, onError }) {
-  const rec = new SR()
-  rec.lang = lang
-  rec.interimResults = true
-  rec.continuous = false
-  rec.maxAlternatives = 1
-
-  let finalText = ''
-  let latest = ''
+// Ascolta una frase.
+// - automatico (manual = false): il riconoscimento si ferma da solo alla prima pausa.
+// - manuale (manual = true): quando il browser si spegne da solo dopo un silenzio,
+//   riparte subito tenendo il testo già riconosciuto, finché non si chiama stop().
+// Restituisce { stop, abort }: stop() chiude la frase e chiama onEnd col testo,
+// abort() annulla tutto senza chiamare onEnd.
+export function listen(lang, { manual = false, onInterim, onEnd, onError }) {
+  let committed = '' // testo delle sessioni precedenti (solo modalità manuale)
+  let session = '' // testo della sessione in corso
+  let rec = null
+  let stopping = false
+  let cancelled = false
   let errored = false
+  let finished = false
+  let pending = false // tra una sessione e la successiva
+  let startedAt = 0
 
-  rec.onresult = e => {
-    let interim = ''
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const t = e.results[i][0].transcript
-      if (e.results[i].isFinal) finalText += t
-      else interim += t
+  const full = () => [committed, session].filter(Boolean).join(' ').trim()
+
+  function finish() {
+    if (finished) return
+    finished = true
+    // In manuale, dopo un errore teniamo comunque il testo già dettato.
+    if (!cancelled) onEnd?.(errored && !manual ? '' : full())
+  }
+
+  function begin() {
+    const r = new SR()
+    r.lang = lang
+    r.interimResults = true
+    // Anche in manuale usiamo sessioni brevi e le riavviamo: "continuous" su Android
+    // tende a duplicare il testo.
+    r.continuous = false
+    r.maxAlternatives = 1
+
+    let finalText = ''
+    session = ''
+
+    r.onresult = e => {
+      if (r !== rec) return
+      let interim = ''
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript
+        if (e.results[i].isFinal) finalText += t
+        else interim += t
+      }
+      session = (finalText + interim).trim()
+      onInterim?.(full())
     }
-    latest = (finalText + interim).trim()
-    onInterim?.(latest)
-  }
-  rec.onerror = e => {
-    if (e.error === 'no-speech' || e.error === 'aborted') return
-    errored = true
-    onError?.(e.error)
-  }
-  rec.onend = () => onEnd?.(errored ? '' : (finalText.trim() || latest))
+    r.onerror = e => {
+      if (r !== rec) return
+      if (e.error === 'no-speech' || e.error === 'aborted') return
+      errored = true
+      onError?.(e.error)
+    }
+    r.onend = () => {
+      if (r !== rec) return
+      if (manual && !stopping && !cancelled && !errored) {
+        committed = full()
+        session = ''
+        // Evita un ciclo frenetico se il browser chiude le sessioni subito.
+        const wait = Math.max(0, 300 - (Date.now() - startedAt))
+        pending = true
+        setTimeout(restart, wait)
+        return
+      }
+      finish()
+    }
 
-  rec.start()
-  return rec
+    rec = r
+    startedAt = Date.now()
+    r.start()
+  }
+
+  function restart() {
+    pending = false
+    if (finished) return
+    if (stopping || cancelled) return finish()
+    try {
+      begin()
+    } catch {
+      finish()
+    }
+  }
+
+  begin()
+
+  return {
+    stop() {
+      if (finished) return
+      stopping = true
+      if (pending) return finish()
+      try { rec.stop() } catch { finish() }
+    },
+    abort() {
+      if (finished) return
+      cancelled = true
+      stopping = true
+      finished = true
+      try { rec.abort() } catch { /* ignore */ }
+    },
+  }
 }
 
 function pickVoice(lang) {
