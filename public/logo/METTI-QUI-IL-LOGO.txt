@@ -1,0 +1,7 @@
+Metti qui il logo WISI con questo nome esatto:
+
+  wisi-logo.png
+
+Meglio se PNG con sfondo trasparente, quadrato (es. 512x512).
+Viene usato nella barra centrale (due volte, una capovolta), come favicon e come icona quando salvi l'app sulla schermata Home.
+Finché il file non c'è, l'app mostra la scritta "WISI" al suo posto.

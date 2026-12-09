@@ -1,0 +1,12 @@
+{
+  "name": "Wisi Translate",
+  "short_name": "Wisi Translate",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070A",
+  "theme_color": "#07070A",
+  "icons": [
+    { "src": "/logo/wisi-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
