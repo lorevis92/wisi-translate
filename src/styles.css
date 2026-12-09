@@ -108,7 +108,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .bar-row.flip { transform: rotate(180deg); border-bottom: 1px solid var(--line); }
 .bar-row.flip + .bar-row { border-top: 0; }
-.logo { height: 26px; width: auto; display: block; }
+.logo { height: 26px; width: auto; display: block; filter: brightness(0) invert(1); }
 .logo-txt { font-family: var(--impact); font-size: 24px; color: var(--gold); letter-spacing: .5px; line-height: 1; }
 .word { font-family: var(--impact); font-size: 18px; letter-spacing: 2px; line-height: 1; }
 .swap { margin-left: auto; }
