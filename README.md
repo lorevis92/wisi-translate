@@ -5,7 +5,7 @@ Traduttore vocale istantaneo a schermo diviso. Il telefono sta sul tavolo tra le
 - 13 lingue: thailandese, italiano, inglese, tedesco, francese, spagnolo, portoghese, cinese, giapponese, coreano, vietnamita, russo, indonesiano
 - Riconoscimento vocale e voce del telefono (Web Speech API), traduzione con Claude (Anthropic)
 - Nessun login, nessun database
-- Modalità schermo (Impostazioni): **Faccia a faccia** (default) = schermo diviso con la metà alta capovolta; **Passa il telefono** = schermo unico a chat, con un microfono per lingua. Lingue e cronologia sono condivise tra le due.
+- Modalità schermo (Impostazioni): **Passa il telefono** (default) = schermo unico a chat, con un microfono per lingua; **Faccia a faccia** = schermo diviso con la metà alta capovolta. Lingue e cronologia sono condivise tra le due.
 - Modalità microfono (Impostazioni): **Manuale** (default) = tieni premuto e parla, oppure tocco breve e ritocco sull'icona invio; **Automatica** = si ferma da solo quando smetti di parlare. Se riprendi a parlare entro 3 secondi, la frase si allunga e viene ritradotta.
 - React + Vite, funzione serverless `api/translate.js` su Vercel
 

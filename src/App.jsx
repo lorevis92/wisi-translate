@@ -140,7 +140,12 @@ function Half({ side, lang, state, listening, manual, armed, mic, onPick, onRepe
 
 export default function App() {
   const [langs, setLangs] = useState(() => load('wt_langs', { top: 'th', bottom: 'it' }))
-  const [settings, setSettings] = useState(() => load('wt_settings', { autoplay: true, rate: 1, micMode: 'manual', screen: 'face', gender: { top: '', bottom: '' } }))
+  const [settings, setSettings] = useState(() => {
+    const s = load('wt_settings', { autoplay: true, rate: 1, micMode: 'manual', screen: 'solo', gender: { top: '', bottom: '' } })
+    // Le versioni precedenti salvavano sempre screen: 'face' anche senza una scelta dell'utente:
+    // vale solo se scelta davvero nelle Impostazioni (screenChosen), altrimenti si usa il default.
+    return s.screenChosen ? s : { ...s, screen: 'solo' }
+  })
   const [history, setHistory] = useState(() => loadArr('wt_history'))
   const [view, setView] = useState({ top: IDLE, bottom: IDLE })
   const [listening, setListening] = useState(null)
@@ -453,7 +458,7 @@ export default function App() {
             <div className="set-row col">
               <span>Modalità schermo</span>
               <Choice value={solo ? 'solo' : 'face'} options={SCREEN_OPTS}
-                onChange={v => setSettings(s => ({ ...s, screen: v }))} />
+                onChange={v => setSettings(s => ({ ...s, screen: v, screenChosen: true }))} />
             </div>
 
             <div className="set-row col">
